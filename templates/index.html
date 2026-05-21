@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Tool scraping data UMKM dari Google Maps & Instagram. Dapatkan data bisnis lengkap dengan nomor telepon dan akun Instagram.">
+    <title>UMKM Scraper — Data Bisnis Google Maps & Instagram</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+</head>
+<body>
+
+    <!-- Atmospheric layers -->
+    <div class="noise-layer"></div>
+    <div class="grid-lines"></div>
+
+    <div class="app-container">
+
+        <!-- ═══ Header ═══ -->
+        <header class="app-header">
+            <div class="header-eyebrow">
+                <span class="eyebrow-dot"></span>
+                Data Extraction Console
+            </div>
+            <div class="app-logo">
+                <div class="logo-icon">⚡</div>
+                <h1 class="app-title">UMKM <span class="title-accent">Scraper</span></h1>
+            </div>
+            <p class="app-subtitle">
+                Ekstraksi data bisnis dari Google Maps & Instagram — nomor telepon, akun sosial media, dan informasi lengkap UMKM dalam hitungan menit.
+            </p>
+            <div class="header-line"></div>
+        </header>
+
+        <!-- ═══ Search Config Card ═══ -->
+        <div class="card stagger-in" id="searchCard">
+            <div class="card-title">
+                <span class="card-title-icon">⚙</span>
+                Konfigurasi Pencarian
+            </div>
+            <form id="scrapeForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="keyword">Jenis Usaha / Keyword</label>
+                        <input
+                            type="text"
+                            class="form-input"
+                            id="keyword"
+                            name="keyword"
+                            placeholder="warung makan, toko baju, salon..."
+                            required
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="city">Kota / Wilayah</label>
+                        <input
+                            type="text"
+                            class="form-input"
+                            id="city"
+                            name="city"
+                            placeholder="Jakarta, Bandung, Surabaya..."
+                            required
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="maxResults">Jumlah Data</label>
+                        <select class="form-select" id="maxResults" name="max_results">
+                            <option value="10">10 data</option>
+                            <option value="20" selected>20 data</option>
+                            <option value="30">30 data</option>
+                            <option value="50">50 data</option>
+                            <option value="75">75 data</option>
+                            <option value="100">100 data</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Opsi Tambahan</label>
+                        <div class="form-checkbox-wrapper">
+                            <input type="checkbox" class="form-checkbox" id="searchInstagram" name="search_instagram" checked>
+                            <label class="form-checkbox-label" for="searchInstagram">
+                                Cari akun Instagram bisnis
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <div class="btn-group">
+                            <button type="submit" class="btn btn-primary btn-block" id="btnSubmit">
+                                <span class="spinner" id="btnSpinner" style="display: none;"></span>
+                                <span id="btnText">⚡ Mulai Scraping</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- ═══ Progress Card ═══ -->
+        <div class="card progress-section" id="progressSection">
+            <div class="card-title">
+                <span class="card-title-icon">◉</span>
+                Progress Scraping
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="progress-info">
+                <div class="progress-message">
+                    <span class="spinner" id="progressSpinner" style="display: none;"></span>
+                    <span id="progressMessage">Menunggu...</span>
+                </div>
+                <div class="progress-percent" id="progressPercent">0%</div>
+            </div>
+        </div>
+
+        <!-- ═══ Results ═══ -->
+        <div id="resultsSection" style="display: none;">
+
+            <!-- Stats -->
+            <div class="stats-row">
+                <div class="stat-item stagger-in">
+                    <span class="stat-icon">◈</span>
+                    <div class="stat-value" id="statTotal">0</div>
+                    <div class="stat-label">Total Data</div>
+                </div>
+                <div class="stat-item stagger-in">
+                    <span class="stat-icon">✆</span>
+                    <div class="stat-value" id="statPhone">0</div>
+                    <div class="stat-label">Punya Telepon</div>
+                </div>
+                <div class="stat-item stagger-in">
+                    <span class="stat-icon">◎</span>
+                    <div class="stat-value" id="statInstagram">0</div>
+                    <div class="stat-label">Punya Instagram</div>
+                </div>
+                <div class="stat-item stagger-in">
+                    <span class="stat-icon">★</span>
+                    <div class="stat-value" id="statRating">0</div>
+                    <div class="stat-label">Avg Rating</div>
+                </div>
+            </div>
+
+            <!-- Data Table -->
+            <div class="card">
+                <div class="card-title">
+                    <span class="card-title-icon">▤</span>
+                    Hasil Ekstraksi
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Nama Bisnis</th>
+                                <th>Kategori</th>
+                                <th>Alamat</th>
+                                <th>Telepon</th>
+                                <th>Instagram</th>
+                                <th>Rating</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsBody">
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Download -->
+                <div class="download-section" id="downloadSection">
+                    <button class="btn btn-success" id="btnDownload">
+                        ↓ Download Excel (.xlsx)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ History Card ═══ -->
+        <div class="card stagger-in">
+            <div class="card-title">
+                <span class="card-title-icon">↻</span>
+                Riwayat Scraping
+            </div>
+            <div class="history-list" id="historyList">
+                <div class="empty-state">
+                    <div class="empty-state-icon">▢</div>
+                    <div class="empty-state-text">Belum ada riwayat scraping</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ Footer ═══ -->
+        <footer class="app-footer">
+            <div class="footer-text">Built with <span>◆</span> UMKM Scraper v1.0</div>
+        </footer>
+
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
